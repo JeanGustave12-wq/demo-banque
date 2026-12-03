@@ -3,51 +3,67 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Banque Démo</title>
+<title>DemoBank - Simulation</title>
 <style>
 * { box-sizing: border-box; }
 body {
   margin: 0;
   font-family: Arial, sans-serif;
-  background: #f1f4f9;
-  color: #17243b;
+  background: #f1f5f9;
+  color: #172554;
+}
+.demo {
+  background: #991b1b;
+  color: white;
+  text-align: center;
+  padding: 12px;
+  font-weight: bold;
+  letter-spacing: 1px;
 }
 header {
   background: #102b50;
   color: white;
-  padding: 25px;
-  text-align: center;
+  padding: 25px 8%;
 }
 header h1 { margin: 0; }
-.notice {
-  background: #fff3cd;
-  color: #745500;
-  padding: 12px;
-  text-align: center;
-  font-weight: bold;
-}
+header p { color: #bfdbfe; }
 main {
-  max-width: 850px;
+  max-width: 950px;
   margin: 35px auto;
-  padding: 20px;
+  padding: 15px;
 }
 .card {
   background: white;
-  border-radius: 12px;
+  border-radius: 14px;
   padding: 25px;
   margin-bottom: 20px;
-  box-shadow: 0 3px 14px #00000012;
+  box-shadow: 0 4px 15px #0000000c;
 }
 .balance {
   background: #153d70;
   color: white;
-  padding: 28px;
-  border-radius: 12px;
 }
-.balance h2 { font-size: 30px; }
-.status {
-  color: #a32626;
+.balance h2 { font-size: 34px; }
+button {
+  border: 0;
+  border-radius: 8px;
+  padding: 13px 20px;
+  margin: 5px;
+  cursor: pointer;
+  background: #2563eb;
+  color: white;
   font-weight: bold;
+}
+button:hover { background: #1d4ed8; }
+.reset { background: #64748b; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+td, th {
+  padding: 13px 8px;
+  border-bottom: 1px solid #e2e8f0;
+  text-align: left;
 }
 footer {
   text-align: center;
@@ -58,45 +74,108 @@ footer {
 </head>
 <body>
 
-<header>
-  <h1>BANQUE DÉMO</h1>
-  <p>Espace bancaire de démonstration</p>
-</header>
-
-<div class="notice">
-  ENVIRONNEMENT FICTIF — AUCUNE BANQUE RÉELLE
+<div class="demo">
+BANQUE FICTIVE — SIMULATION PÉDAGOGIQUE
 </div>
 
+<header>
+  <h1>DemoBank</h1>
+  <p>Environnement bancaire de démonstration</p>
+</header>
+
 <main>
-  <div class="card">
-    <h2>Bienvenue sur votre espace démo</h2>
-    <p>Cette interface présente une simulation de tableau de bord bancaire.</p>
-  </div>
+  <section class="card">
+    <h2>Bienvenue dans votre espace de démonstration</h2>
+    <p>Profil : CLIENT TEST</p>
+    <p>Compte : DEMO-0001</p>
+  </section>
 
-  <div class="balance">
-    <p>Solde simulé</p>
-    <h2>2 500,00 €</h2>
-    <p>Devise : EUR</p>
-  </div>
+  <section class="card balance">
+    <p>Solde virtuel disponible</p>
+    <h2 id="balance">1 000,00 €</h2>
+    <p>Solde fictif — aucune valeur monétaire réelle</p>
+  </section>
 
-  <div class="card">
-    <h2>État du compte simulé</h2>
-    <p class="status">Restriction fictive : accès limité</p>
-    <p>Ce statut est uniquement destiné à illustrer une interface bancaire.</p>
-  </div>
+  <section class="card">
+    <h3>Opérations simulées</h3>
+    <button onclick="operation(100, 'Dépôt simulé')">
+      Simuler un dépôt de 100 €
+    </button>
+    <button onclick="operation(-25, 'Retrait simulé')">
+      Simuler un retrait de 25 €
+    </button>
+    <button class="reset" onclick="resetDemo()">
+      Réinitialiser
+    </button>
+  </section>
 
-  <div class="card">
-    <h2>Informations de démonstration</h2>
-    <p>Type : Compte bancaire fictif</p>
-    <p>Statut : Simulation</p>
-    <p>Transactions : Aucune transaction réelle</p>
-  </div>
+  <section class="card">
+    <h3>Historique des opérations fictives</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Opération</th>
+          <th>Montant</th>
+          <th>Statut</th>
+        </tr>
+      </thead>
+      <tbody id="history">
+        <tr>
+          <td>Solde initial</td>
+          <td>1 000,00 €</td>
+          <td>Simulation</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
 </main>
 
 <footer>
-  Banque Démo — Projet pédagogique
-  <br>© 2026
+  DemoBank © 2026 — Projet pédagogique fictif.
+  Aucune transaction réelle n'est effectuée.
 </footer>
+
+<script>
+let balance = 1000;
+
+function displayBalance() {
+  document.getElementById("balance").textContent =
+    balance.toLocaleString("fr-FR", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }) + " €";
+}
+
+function operation(amount, label) {
+  if (balance + amount < 0) {
+    alert("Solde virtuel insuffisant.");
+    return;
+  }
+
+  balance += amount;
+  displayBalance();
+
+  const row = document.createElement("tr");
+  const name = document.createElement("td");
+  const value = document.createElement("td");
+  const status = document.createElement("td");
+
+  name.textContent = label;
+  value.textContent = (amount > 0 ? "+" : "") +
+    amount.toFixed(2) + " €";
+  status.textContent = "Simulation";
+
+  row.append(name, value, status);
+  document.getElementById("history").prepend(row);
+}
+
+function resetDemo() {
+  balance = 1000;
+  displayBalance();
+  document.getElementById("history").innerHTML =
+    "<tr><td>Solde initial</td><td>1 000,00 €</td><td>Simulation</td></tr>";
+}
+</script>
 
 </body>
 </html>
