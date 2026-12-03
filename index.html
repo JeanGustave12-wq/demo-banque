@@ -4,14 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DemoBank - Simulation</title>
+
 <style>
 * { box-sizing: border-box; }
+
 body {
   margin: 0;
   font-family: Arial, sans-serif;
   background: #f1f5f9;
   color: #172554;
 }
+
 .demo {
   background: #991b1b;
   color: white;
@@ -20,18 +23,22 @@ body {
   font-weight: bold;
   letter-spacing: 1px;
 }
+
 header {
   background: #102b50;
   color: white;
   padding: 25px 8%;
 }
+
 header h1 { margin: 0; }
 header p { color: #bfdbfe; }
+
 main {
   max-width: 950px;
   margin: 35px auto;
   padding: 15px;
 }
+
 .card {
   background: white;
   border-radius: 14px;
@@ -39,11 +46,24 @@ main {
   margin-bottom: 20px;
   box-shadow: 0 4px 15px #0000000c;
 }
+
 .balance {
   background: #153d70;
   color: white;
 }
+
 .balance h2 { font-size: 34px; }
+
+input {
+  display: block;
+  width: 100%;
+  padding: 13px;
+  margin: 12px 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
 button {
   border: 0;
   border-radius: 8px;
@@ -54,24 +74,47 @@ button {
   color: white;
   font-weight: bold;
 }
+
 button:hover { background: #1d4ed8; }
+
 .reset { background: #64748b; }
+.logout { background: #991b1b; }
+
+.hidden { display: none; }
+
 table {
   width: 100%;
   border-collapse: collapse;
 }
+
 td, th {
   padding: 13px 8px;
   border-bottom: 1px solid #e2e8f0;
   text-align: left;
 }
+
 footer {
   text-align: center;
   padding: 25px;
   color: #64748b;
 }
+
+.message {
+  padding: 10px;
+  border-radius: 8px;
+  margin: 10px 0;
+  background: #eff6ff;
+}
+
+@media(max-width:600px) {
+  main { margin: 15px auto; }
+  .card { padding: 18px; }
+  .balance h2 { font-size: 27px; }
+  table { font-size: 13px; }
+}
 </style>
 </head>
+
 <body>
 
 <div class="demo">
@@ -84,33 +127,93 @@ BANQUE FICTIVE — SIMULATION PÉDAGOGIQUE
 </header>
 
 <main>
+
+<!-- CONNEXION -->
+<section id="login" class="card">
+  <h2>Connexion à votre espace</h2>
+
+  <form id="loginForm">
+    <input id="loginUser" placeholder="Identifiant" required>
+    <input id="loginPassword" type="password"
+           placeholder="Mot de passe fictif" required>
+
+    <button type="submit">Se connecter</button>
+  </form>
+
+  <p>Vous n'avez pas encore de compte ?</p>
+  <button onclick="showRegister()">Créer un compte</button>
+
+  <p id="loginMessage" class="message hidden"></p>
+</section>
+
+<!-- INSCRIPTION -->
+<section id="register" class="card hidden">
+  <h2>Créer votre compte de démonstration</h2>
+
+  <form id="registerForm">
+
+    <input id="fullName" placeholder="Nom et prénom" required>
+
+    <input id="newUser" placeholder="Choisir un identifiant"
+           required minlength="4">
+
+    <input id="newPassword" type="password"
+           placeholder="Choisir un mot de passe fictif"
+           required minlength="6">
+
+    <label>Solde virtuel initial en euros</label>
+    <input id="initialBalance" type="number"
+           value="1000" min="0" step="0.01" required>
+
+    <button type="submit">Créer mon compte</button>
+
+  </form>
+
+  <button class="reset" onclick="showLogin()">
+    Retour à la connexion
+  </button>
+
+  <p id="registerMessage" class="message hidden"></p>
+</section>
+
+<!-- ESPACE CLIENT -->
+<section id="dashboard" class="hidden">
+
   <section class="card">
-    <h2>Bienvenue dans votre espace de démonstration</h2>
-    <p>Profil : CLIENT TEST</p>
-    <p>Compte : DEMO-0001</p>
+    <h2>Bienvenue dans votre espace personnel</h2>
+    <p>Profil : <strong id="clientName"></strong></p>
+    <p>Compte : <strong id="accountNumber"></strong></p>
+
+    <button class="logout" onclick="logout()">
+      Se déconnecter
+    </button>
   </section>
 
   <section class="card balance">
     <p>Solde virtuel disponible</p>
-    <h2 id="balance">1 000,00 €</h2>
+    <h2 id="balance">0,00 €</h2>
     <p>Solde fictif — aucune valeur monétaire réelle</p>
   </section>
 
   <section class="card">
     <h3>Opérations simulées</h3>
-    <button onclick="operation(100, 'Dépôt simulé')">
-      Simuler un dépôt de 100 €
+
+    <input id="operationAmount" type="number"
+           min="0.01" step="0.01"
+           placeholder="Montant en euros">
+
+    <button onclick="operation(1)">
+      Simuler un dépôt
     </button>
-    <button onclick="operation(-25, 'Retrait simulé')">
-      Simuler un retrait de 25 €
-    </button>
-    <button class="reset" onclick="resetDemo()">
-      Réinitialiser
+
+    <button onclick="operation(-1)">
+      Simuler un retrait
     </button>
   </section>
 
   <section class="card">
     <h3>Historique des opérations fictives</h3>
+
     <table>
       <thead>
         <tr>
@@ -119,62 +222,273 @@ BANQUE FICTIVE — SIMULATION PÉDAGOGIQUE
           <th>Statut</th>
         </tr>
       </thead>
-      <tbody id="history">
-        <tr>
-          <td>Solde initial</td>
-          <td>1 000,00 €</td>
-          <td>Simulation</td>
-        </tr>
-      </tbody>
+
+      <tbody id="history"></tbody>
     </table>
   </section>
+
+</section>
+
 </main>
 
 <footer>
-  DemoBank © 2026 — Projet pédagogique fictif.
-  Aucune transaction réelle n'est effectuée.
+DemoBank © 2026 — Projet pédagogique fictif.
+Aucune transaction réelle n'est effectuée.
 </footer>
 
 <script>
-let balance = 1000;
+
+const STORAGE_KEY = "demobank_demo_accounts";
+const SESSION_KEY = "demobank_demo_session";
+
+let currentUser = null;
+
+function getAccounts() {
+  return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+}
+
+function saveAccounts(accounts) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(accounts));
+}
+
+function formatMoney(value) {
+  return Number(value).toLocaleString("fr-FR", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  }) + " €";
+}
+
+async function hashPassword(password) {
+  if (!crypto.subtle) {
+    throw new Error("Le hachage sécurisé n'est pas disponible.");
+  }
+
+  const data = new TextEncoder().encode(password);
+  const hash = await crypto.subtle.digest("SHA-256", data);
+
+  return Array.from(new Uint8Array(hash))
+    .map(byte => byte.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+function showLogin() {
+  document.getElementById("login").classList.remove("hidden");
+  document.getElementById("register").classList.add("hidden");
+  document.getElementById("dashboard").classList.add("hidden");
+}
+
+function showRegister() {
+  document.getElementById("login").classList.add("hidden");
+  document.getElementById("register").classList.remove("hidden");
+  document.getElementById("dashboard").classList.add("hidden");
+}
+
+function showDashboard() {
+  document.getElementById("login").classList.add("hidden");
+  document.getElementById("register").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
+
+  document.getElementById("clientName").textContent =
+    currentUser.name;
+
+  document.getElementById("accountNumber").textContent =
+    currentUser.account;
+
+  displayBalance();
+  displayHistory();
+}
+
+function showMessage(id, message) {
+  const element = document.getElementById(id);
+  element.textContent = message;
+  element.classList.remove("hidden");
+}
+
+document.getElementById("registerForm")
+.addEventListener("submit", async function(event) {
+
+  event.preventDefault();
+
+  try {
+    const name = document.getElementById("fullName").value.trim();
+    const username = document.getElementById("newUser").value.trim();
+    const password = document.getElementById("newPassword").value;
+    const initial = Number(document.getElementById("initialBalance").value);
+
+    if (!name || !username || password.length < 6 ||
+        !Number.isFinite(initial) || initial < 0) {
+      showMessage("registerMessage", "Vérifiez les informations saisies.");
+      return;
+    }
+
+    const accounts = getAccounts();
+
+    if (accounts.some(a =>
+      a.username.toLowerCase() === username.toLowerCase()
+    )) {
+      showMessage("registerMessage", "Cet identifiant existe déjà.");
+      return;
+    }
+
+    const account = {
+      name: name,
+      username: username,
+      passwordHash: await hashPassword(password),
+      account: "DEMO-" + Date.now().toString().slice(-8),
+      balance: initial,
+      history: [{
+        label: "Solde initial",
+        amount: initial,
+        status: "Simulation"
+      }]
+    };
+
+    accounts.push(account);
+    saveAccounts(accounts);
+
+    showMessage("registerMessage",
+      "Compte créé ! Vous pouvez maintenant vous connecter.");
+
+    document.getElementById("registerForm").reset();
+
+  } catch(error) {
+    showMessage("registerMessage",
+      "Erreur technique : impossible de créer le compte.");
+  }
+
+});
+
+document.getElementById("loginForm")
+.addEventListener("submit", async function(event) {
+
+  event.preventDefault();
+
+  try {
+    const username = document.getElementById("loginUser").value.trim();
+    const password = document.getElementById("loginPassword").value;
+
+    const accounts = getAccounts();
+    const account = accounts.find(a =>
+      a.username.toLowerCase() === username.toLowerCase()
+    );
+
+    if (!account ||
+        account.passwordHash !== await hashPassword(password)) {
+
+      showMessage("loginMessage",
+        "Identifiant ou mot de passe incorrect.");
+      return;
+    }
+
+    currentUser = account;
+    sessionStorage.setItem(SESSION_KEY, account.username);
+
+    document.getElementById("loginForm").reset();
+    showDashboard();
+
+  } catch(error) {
+    showMessage("loginMessage", "Erreur lors de la connexion.");
+  }
+
+});
+
+function saveCurrentUser() {
+  const accounts = getAccounts();
+  const index = accounts.findIndex(a =>
+    a.username === currentUser.username
+  );
+
+  if (index !== -1) {
+    accounts[index] = currentUser;
+    saveAccounts(accounts);
+  }
+}
 
 function displayBalance() {
   document.getElementById("balance").textContent =
-    balance.toLocaleString("fr-FR", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
-    }) + " €";
+    formatMoney(currentUser.balance);
 }
 
-function operation(amount, label) {
-  if (balance + amount < 0) {
+function displayHistory() {
+  const history = document.getElementById("history");
+  history.innerHTML = "";
+
+  currentUser.history.slice().reverse().forEach(item => {
+    const row = document.createElement("tr");
+
+    const name = document.createElement("td");
+    const amount = document.createElement("td");
+    const status = document.createElement("td");
+
+    name.textContent = item.label;
+    amount.textContent = formatMoney(item.amount);
+    status.textContent = item.status;
+
+    row.append(name, amount, status);
+    history.appendChild(row);
+  });
+}
+
+function operation(direction) {
+
+  const input = document.getElementById("operationAmount");
+  const amount = Number(input.value);
+
+  if (!Number.isFinite(amount) || amount <= 0) {
+    alert("Veuillez saisir un montant valide.");
+    return;
+  }
+
+  if (direction === -1 && amount > currentUser.balance) {
     alert("Solde virtuel insuffisant.");
     return;
   }
 
-  balance += amount;
+  const value = direction * amount;
+
+  currentUser.balance += value;
+
+  currentUser.history.push({
+    label: direction > 0 ? "Dépôt simulé" : "Retrait simulé",
+    amount: value,
+    status: "Simulation"
+  });
+
+  saveCurrentUser();
   displayBalance();
+  displayHistory();
 
-  const row = document.createElement("tr");
-  const name = document.createElement("td");
-  const value = document.createElement("td");
-  const status = document.createElement("td");
-
-  name.textContent = label;
-  value.textContent = (amount > 0 ? "+" : "") +
-    amount.toFixed(2) + " €";
-  status.textContent = "Simulation";
-
-  row.append(name, value, status);
-  document.getElementById("history").prepend(row);
+  input.value = "";
 }
 
-function resetDemo() {
-  balance = 1000;
-  displayBalance();
-  document.getElementById("history").innerHTML =
-    "<tr><td>Solde initial</td><td>1 000,00 €</td><td>Simulation</td></tr>";
+function logout() {
+  sessionStorage.removeItem(SESSION_KEY);
+  currentUser = null;
+  showLogin();
 }
+
+async function restoreSession() {
+  const username = sessionStorage.getItem(SESSION_KEY);
+
+  if (!username) {
+    showLogin();
+    return;
+  }
+
+  const account = getAccounts().find(a =>
+    a.username === username
+  );
+
+  if (account) {
+    currentUser = account;
+    showDashboard();
+  } else {
+    logout();
+  }
+}
+
+restoreSession();
+
 </script>
 
 </body>
